@@ -1,0 +1,191 @@
+openapi: 3.0.3
+info:
+  title: IfBest Analytics API
+  version: 1.0.0
+  description: REST API для v1 панели аналитики автора видео.
+servers:
+  - url: http://localhost
+    description: Локальный запуск через Caddy
+  - url: http://localhost:8080
+    description: Прямой доступ к backend
+tags:
+  - name: health
+    description: Проверки состояния сервиса
+  - name: analytics
+    description: Видео и статистика автора
+paths:
+  /healthz:
+    get:
+      operationId: getHealthz
+      tags:
+        - health
+      summary: Liveness check
+      responses:
+        "200":
+          description: Backend process is alive.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatusResponse"
+              example:
+                status: ok
+  /readyz:
+    get:
+      operationId: getReadyz
+      tags:
+        - health
+      summary: Readiness check
+      responses:
+        "200":
+          description: Backend is ready and PostgreSQL is reachable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatusResponse"
+              example:
+                status: ready
+        "503":
+          description: PostgreSQL is not reachable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                error: PostgreSQL is not ready
+  /api/v1/videos:
+    get:
+      operationId: listVideos
+      tags:
+        - analytics
+      summary: Список тестовых видео автора
+      responses:
+        "200":
+          description: Видео автора.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Video"
+              example:
+                - id: 1
+                  title: Обзор возможностей IfBest
+                - id: 2
+                  title: Как оформить канал
+        "500":
+          description: Internal server error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                error: Internal server error
+  /api/v1/videos/{id}/statistics:
+    get:
+      operationId: getVideoStatistics
+      tags:
+        - analytics
+      summary: Статистика выбранного видео
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID видео.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        "200":
+          description: Метрики и просмотры по дням за последние 7 дней.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VideoStatistics"
+              example:
+                video_id: 1
+                title: Обзор возможностей IfBest
+                views_total: 120
+                likes_total: 8
+                views_by_day: [10, 15, 12, 18, 22, 25, 18]
+        "404":
+          description: Видео не найдено.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                error: Video not found
+        "500":
+          description: Internal server error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                error: Internal server error
+components:
+  schemas:
+    StatusResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          minLength: 1
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          minLength: 1
+    Video:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - title
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+          minLength: 1
+    VideoStatistics:
+      type: object
+      additionalProperties: false
+      required:
+        - video_id
+        - title
+        - views_total
+        - likes_total
+        - views_by_day
+      properties:
+        video_id:
+          type: integer
+          format: int64
+        title:
+          type: string
+          minLength: 1
+        views_total:
+          type: integer
+          format: int32
+          minimum: 0
+        likes_total:
+          type: integer
+          format: int32
+          minimum: 0
+        views_by_day:
+          type: array
+          minItems: 7
+          maxItems: 7
+          items:
+            type: integer
+            format: int32
+            minimum: 0

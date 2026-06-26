@@ -1,0 +1,69 @@
+{
+	auto_https off
+}
+
+:80 {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+
+	handle /api/* {
+		reverse_proxy backend:8080 {
+			transport http {
+				dial_timeout 2s
+				response_header_timeout 10s
+				read_timeout 30s
+				write_timeout 30s
+			}
+		}
+	}
+
+	handle /docs* {
+		reverse_proxy backend:8080 {
+			transport http {
+				dial_timeout 2s
+				response_header_timeout 10s
+				read_timeout 30s
+				write_timeout 30s
+			}
+		}
+	}
+
+	handle /healthz {
+		reverse_proxy backend:8080 {
+			transport http {
+				dial_timeout 2s
+				response_header_timeout 5s
+				read_timeout 10s
+				write_timeout 10s
+			}
+		}
+	}
+
+	handle /readyz {
+		reverse_proxy backend:8080 {
+			transport http {
+				dial_timeout 2s
+				response_header_timeout 5s
+				read_timeout 10s
+				write_timeout 10s
+			}
+		}
+	}
+
+	handle {
+		reverse_proxy frontend:80 {
+			transport http {
+				dial_timeout 2s
+				response_header_timeout 5s
+				read_timeout 10s
+				write_timeout 10s
+			}
+		}
+	}
+}

@@ -1,0 +1,68 @@
+name: analytics-panel
+
+services:
+  postgres:
+    image: postgres:18.4-alpine3.24
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ifbest_analytics}
+      POSTGRES_USER: ${POSTGRES_USER:-ifbest}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ifbest}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build:
+      context: ../../backend
+    command: ["/app/migrate"]
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgres://ifbest:ifbest@postgres:5432/ifbest_analytics?sslmode=disable}
+      RUN_SEED: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  backend:
+    build:
+      context: ../../backend
+    environment:
+      HTTP_ADDR: :8080
+      DATABASE_URL: ${DATABASE_URL:-postgres://ifbest:ifbest@postgres:5432/ifbest_analytics?sslmode=disable}
+      READINESS_TIMEOUT: 2s
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz >/dev/null"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  frontend:
+    image: nginx:1.31.2-alpine3.23
+    volumes:
+      - ../../frontend:/usr/share/nginx/html:ro
+    expose:
+      - "80"
+
+  caddy:
+    image: caddy:2.11.4-alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ../caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_started
+
+volumes:
+  postgres-data:

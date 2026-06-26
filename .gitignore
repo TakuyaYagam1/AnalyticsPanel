@@ -1,1 +1,14 @@
-PRD.md
+.env
+.env.*
+!.env.example
+
+.DS_Store
+
+node_modules/
+npm-debug.log*
+
+bin/
+coverage/
+
+*.test
+*.out
