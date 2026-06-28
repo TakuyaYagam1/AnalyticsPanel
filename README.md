@@ -1,6 +1,6 @@
 # IfBest Analytics Panel
 
-Backend и локальная devops-сборка для v1 панели аналитики автора видео.
+Frontend, backend и локальная devops-сборка для v1 панели аналитики автора видео.
 
 ## Стек
 
@@ -12,7 +12,8 @@ Backend и локальная devops-сборка для v1 панели ана�
 - `ogen` для OpenAPI/Swagger контракта и generated API-типов.
 - Docker Compose.
 - Caddy reverse proxy.
-- Минимальная static frontend-заглушка для локального compose-запуска.
+- Static frontend на HTML/CSS/JavaScript modules.
+- Chart.js `4.5.1` для графика просмотров.
 
 ## Локальный запуск
 
@@ -102,3 +103,13 @@ OpenAPI контракт лежит в [backend/openapi/openapi.yaml](/home/taku
 - `caddy`.
 
 Caddy является единой точкой входа на порту `80`: проксирует API, health/readiness и Swagger docs в backend, отдает frontend через static container, включает gzip/zstd compression, базовые security headers и явные upstream timeouts.
+
+## Frontend
+
+```bash
+cd frontend
+npm ci
+npm run lint
+```
+
+Фронтенд лежит в [frontend](/home/takuya/Desktop/AnalyticsPanel/frontend): `index.html`, общий API-клиент, страница дашборда, отдельный модуль Chart.js-графика и CSS-файлы под основной и загрузочный экраны из Figma.

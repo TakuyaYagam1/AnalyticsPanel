@@ -5,12 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>IfBest Analytics Panel</title>
     <link rel="stylesheet" href="/src/styles/base.css">
+    <link rel="stylesheet" href="/src/styles/dashboard.css">
+    <link rel="stylesheet" href="/src/styles/metrics.css">
+    <link rel="stylesheet" href="/src/styles/chart.css">
   </head>
   <body>
-    <main>
-      <h1>Аналитика моих видео</h1>
-      <p>Backend и devops v1 готовы. Frontend dashboard собирается командой отдельно.</p>
-    </main>
+    <main id="app" class="app-shell"></main>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

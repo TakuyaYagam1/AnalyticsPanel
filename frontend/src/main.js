@@ -1,10 +1,9 @@
-import { listVideos } from "./api/analytics.js";
+import { mountDashboard } from "./pages/dashboard/dashboard-page.js";
 
-async function boot() {
-  const videos = await listVideos();
-  console.info("analytics api is reachable", { videosCount: videos.length });
+const root = document.querySelector("#app");
+
+if (!root) {
+  throw new Error("Dashboard root element was not found");
 }
 
-boot().catch((error) => {
-  console.error("analytics api check failed", error);
-});
+mountDashboard(root);

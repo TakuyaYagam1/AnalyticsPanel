@@ -10,7 +10,9 @@ export default [
       globals: {
         document: "readonly",
         fetch: "readonly",
-        console: "readonly"
+        Intl: "readonly",
+        Option: "readonly",
+        window: "readonly"
       }
     }
   }

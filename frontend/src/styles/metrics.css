@@ -1,0 +1,68 @@
+.metrics-grid {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.metric-card {
+  min-width: 0;
+  min-height: 108px;
+  padding: 16px 18px;
+  background: #efede8;
+  border-radius: 7px;
+}
+
+.metric-card__label {
+  margin: 0 0 10px;
+  color: #635f59;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.metric-card__value {
+  display: block;
+  min-height: 42px;
+  color: #32312f;
+  font-size: 38px;
+  line-height: 1.05;
+  font-weight: 500;
+}
+
+.metric-card__value--skeleton {
+  width: 148px;
+  height: 42px;
+  margin-top: 8px;
+  background: #e5e1d8;
+  border-radius: 3px;
+}
+
+.metric-card--skeleton {
+  display: block;
+  height: 108px;
+  padding: 0;
+}
+
+@media (max-width: 560px) {
+  .metrics-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .metric-card {
+    min-height: 76px;
+    padding: 12px 13px;
+  }
+
+  .metric-card__label {
+    margin-bottom: 6px;
+    font-size: 14px;
+  }
+
+  .metric-card__value {
+    min-height: 30px;
+    font-size: 28px;
+  }
+}
